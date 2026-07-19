@@ -1,0 +1,10 @@
+.omc/
+
+# Build output
+bin/
+obj/
+publish/
+
+# IDE / user files
+*.user
+.vs/

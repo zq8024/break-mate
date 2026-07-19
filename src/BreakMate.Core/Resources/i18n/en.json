@@ -1,0 +1,47 @@
+{
+  "app.name": "BreakMate",
+
+  "tray.settings": "Settings",
+  "tray.about": "About",
+  "tray.pause": "Pause",
+  "tray.resume": "Resume",
+  "tray.exit": "Exit",
+
+  "about.title": "About BreakMate",
+  "about.version": "Version {0}",
+  "about.description": "A lightweight break reminder that fires at fixed times each hour, for a steady, forgiving Pomodoro rhythm.",
+
+  "tray.pause.30m": "30 minutes",
+  "tray.pause.1h": "1 hour",
+  "tray.pause.2h": "2 hours",
+  "tray.pause.3h": "3 hours",
+  "tray.pause.5h": "5 hours",
+
+  "tray.tooltip.active": "BreakMate — running",
+  "tray.tooltip.paused": "BreakMate — paused, {0} left",
+
+  "settings.title": "BreakMate Settings",
+  "settings.reminderMinutes": "Reminder minutes",
+  "settings.breakDuration": "Break duration",
+  "settings.doubleConfirm": "Require a second confirmation to skip",
+  "settings.language": "Language",
+  "settings.startWithWindows": "Start with Windows",
+  "settings.minimize": "Minimize",
+  "settings.test": "Test reminder",
+  "settings.addMinute": "Add",
+  "settings.emptyMinutesWarning": "No reminder minutes set — you will never be reminded.",
+
+  "language.en": "English",
+  "language.zh": "简体中文",
+
+  "reminder.title": "Break time",
+  "reminder.heading": "Time to take a break",
+  "reminder.skip": "Skip break",
+  "reminder.remaining": "{0} remaining",
+
+  "confirm.title": "Skip break",
+  "confirm.skip.first": "Are you sure you want to skip this break?",
+  "confirm.skip.second": "Rest matters — do you really want to skip?",
+  "confirm.ok": "OK",
+  "confirm.cancel": "Cancel"
+}

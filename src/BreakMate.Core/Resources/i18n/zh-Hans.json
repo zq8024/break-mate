@@ -1,0 +1,47 @@
+{
+  "app.name": "BreakMate",
+
+  "tray.settings": "设置",
+  "tray.about": "关于",
+  "tray.pause": "暂停",
+  "tray.resume": "恢复",
+  "tray.exit": "退出",
+
+  "about.title": "关于 BreakMate",
+  "about.version": "版本 {0}",
+  "about.description": "按整点固定时刻提醒的轻量级休息工具，助你以稳定节律践行宽容的番茄工作法。",
+
+  "tray.pause.30m": "30 分钟",
+  "tray.pause.1h": "1 小时",
+  "tray.pause.2h": "2 小时",
+  "tray.pause.3h": "3 小时",
+  "tray.pause.5h": "5 小时",
+
+  "tray.tooltip.active": "BreakMate — 运行中",
+  "tray.tooltip.paused": "BreakMate — 已暂停，剩余 {0}",
+
+  "settings.title": "BreakMate 设置",
+  "settings.reminderMinutes": "提醒分钟",
+  "settings.breakDuration": "休息时长",
+  "settings.doubleConfirm": "跳过需二次确认",
+  "settings.language": "语言",
+  "settings.startWithWindows": "开机启动",
+  "settings.minimize": "最小化",
+  "settings.test": "测试提醒",
+  "settings.addMinute": "添加",
+  "settings.emptyMinutesWarning": "未设置提醒分钟——将永不提醒。",
+
+  "language.en": "English",
+  "language.zh": "简体中文",
+
+  "reminder.title": "休息时间",
+  "reminder.heading": "该休息一下了",
+  "reminder.skip": "跳过休息",
+  "reminder.remaining": "剩余 {0}",
+
+  "confirm.title": "跳过休息",
+  "confirm.skip.first": "确定跳过本次休息吗？",
+  "confirm.skip.second": "休息很重要，真的要跳过吗？",
+  "confirm.ok": "确定",
+  "confirm.cancel": "取消"
+}

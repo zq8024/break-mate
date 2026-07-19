@@ -54,6 +54,7 @@ internal sealed class BreakMateApplicationContext : ApplicationContext
         _ = _marshaller.Handle; // force UI-thread handle creation for cross-thread marshaling
 
         _tray = new TrayIconController(_loc);
+        _tray.BreakNowRequested += BreakNow;
         _tray.OpenSettingsRequested += OpenSettings;
         _tray.AboutRequested += ShowAbout;
         _tray.PauseRequested += PauseFor;
@@ -143,7 +144,7 @@ internal sealed class BreakMateApplicationContext : ApplicationContext
         _reminderForm.Show();
     }
 
-    private void ShowTestReminder()
+    private void BreakNow()
     {
         if (_reminderForm is null)
         {
@@ -169,7 +170,6 @@ internal sealed class BreakMateApplicationContext : ApplicationContext
         {
             _settingsForm = new SettingsForm(_loc, _config);
             _settingsForm.SettingsChanged += OnSettingsChanged;
-            _settingsForm.TestReminderRequested += ShowTestReminder;
             _settingsForm.Show();
             return;
         }

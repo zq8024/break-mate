@@ -36,7 +36,6 @@ internal sealed class SettingsForm : Form
 
     private readonly CheckBox _startWithWindowsCheck = new();
 
-    private readonly Button _testButton = new();
     private readonly Button _minimizeButton = new();
 
     private readonly List<int> _minutes = new();
@@ -54,9 +53,6 @@ internal sealed class SettingsForm : Form
     /// <summary>Raised whenever the user changes a setting; carries the full current config.</summary>
     public event Action<BreakMateConfig>? SettingsChanged;
 
-    /// <summary>Raised when the user clicks "Test reminder" to preview the reminder window.</summary>
-    public event Action? TestReminderRequested;
-
     private void BuildLayout()
     {
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -67,9 +63,6 @@ internal sealed class SettingsForm : Form
         KeyPreview = true;
         AutoScaleMode = AutoScaleMode.Dpi;
 
-        _testButton.AutoSize = true;
-        _testButton.Padding = new Padding(8, 4, 8, 4);
-        _testButton.Click += (_, _) => TestReminderRequested?.Invoke();
         _minimizeButton.AutoSize = true;
         _minimizeButton.Padding = new Padding(8, 4, 8, 4);
         _minimizeButton.Click += (_, _) => Hide();
@@ -83,7 +76,6 @@ internal sealed class SettingsForm : Form
             Margin = new Padding(0, 14, 0, 0),
         };
         buttonRow.Controls.Add(_minimizeButton); // rightmost
-        buttonRow.Controls.Add(_testButton);
 
         // Equal 20px inset on all sides, so the buttons sit the same distance from the bottom
         // edge as the first row sits from the top edge. A filler row pushes them down.
@@ -228,7 +220,6 @@ internal sealed class SettingsForm : Form
         _doubleConfirmCheck.Text = _loc[StringKeys.SettingsDoubleConfirm];
         _languageLabel.Text = _loc[StringKeys.SettingsLanguage];
         _startWithWindowsCheck.Text = _loc[StringKeys.SettingsStartWithWindows];
-        _testButton.Text = _loc[StringKeys.SettingsTest];
         _minimizeButton.Text = _loc[StringKeys.SettingsMinimize];
         // Language names are native endonyms, so they need no re-translation on language change.
     }

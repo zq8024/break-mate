@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BreakMate — Choosing the color of a pause</title>
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     BreakMate · Reminder surface — color specimen sheet
+     The break screen should feel like an exhale, not an alarm.
+     Presented as a horological specimen sheet: each palette is a
+     specimen with a faithful preview, live countdown, and honest
+     contrast data. Sans = Segoe UI (what the real app renders).
+     Mono = Cascadia / Consolas for all data & labels.
+     ───────────────────────────────────────────────────────────── */
+
+  :root {
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sans-light: "Segoe UI Semilight", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+    --paper:   #edeeea;
+    --paper-2: #e5e6e1;
+    --ink:     #23262a;
+    --ink-2:   #5b6068;
+    --ink-3:   #898e94;
+    --hair:    #d8dad3;
+    --hair-2:  #c9cbc3;
+    --accent:  #3e5641;   /* pine — the product's own green, used only as a marker */
+    --on-accent: #eef3ec;
+    --frame-shadow: 0 1px 1px rgba(20,24,20,.04), 0 18px 40px -22px rgba(20,30,22,.45);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:   #131417;
+      --paper-2: #191b1f;
+      --ink:     #e9eae7;
+      --ink-2:   #9498a0;
+      --ink-3:   #71757c;
+      --hair:    #262a2f;
+      --hair-2:  #30353b;
+      --accent:  #86ac91;
+      --on-accent: #10201a;
+      --frame-shadow: 0 1px 1px rgba(0,0,0,.3), 0 24px 50px -24px rgba(0,0,0,.7);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* ── Masthead ─────────────────────────────────────────────── */
+  .masthead { padding: 88px 0 40px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::before {
+    content: ""; width: 26px; height: 2px; background: var(--accent); display: inline-block;
+  }
+  .masthead h1 {
+    font-family: var(--sans-light);
+    font-weight: 350;
+    font-size: clamp(34px, 6vw, 62px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 22px 0 0;
+    max-width: 16ch;
+  }
+  .masthead h1 em { font-style: normal; color: var(--accent); }
+  .lead {
+    margin-top: 22px;
+    max-width: 60ch;
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  /* ── Legend / how to read ─────────────────────────────────── */
+  .legend {
+    margin-top: 34px;
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    padding: 18px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px 40px;
+    align-items: center;
+  }
+  .legend-item {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex; align-items: center; gap: 9px;
+    letter-spacing: .02em;
+  }
+  .legend-item b { color: var(--ink); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+  .legend-hint { color: var(--ink-3); }
+  .legend-hint kbd {
+    font-family: var(--mono); font-size: 11px;
+    border: 1px solid var(--hair-2); border-radius: 4px;
+    padding: 1px 6px; color: var(--ink-2);
+  }
+
+  /* ── Group headers ────────────────────────────────────────── */
+  .group-head { padding: 54px 0 2px; }
+  .group-head:first-child { padding-top: 20px; }
+  .group-head .g-label {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--accent); display: flex; align-items: center; gap: 12px;
+  }
+  .group-head .g-label::before { content: ""; width: 26px; height: 2px; background: var(--accent); display: inline-block; }
+  .group-head .g-desc { margin-top: 9px; color: var(--ink-2); font-size: 14px; max-width: 56ch; line-height: 1.55; }
+
+  /* ── Specimens ────────────────────────────────────────────── */
+  .specimens { padding: 8px 0 120px; }
+  .specimen {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 44px;
+    align-items: center;
+    padding: 52px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .specimen:last-child { border-bottom: 0; }
+
+  /* Faithful preview — mirrors the real 80%-screen layout precisely:
+     row fractions 34 / heading / countdown / 46 / skip / 20. */
+  .preview {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    display: grid;
+    grid-template-rows: 34fr auto auto 46fr auto 20fr;
+    justify-items: center;
+    padding: 0 6%;
+    box-shadow: var(--frame-shadow);
+    isolation: isolate;
+  }
+  .preview::after {  /* thin inner ring so the dark screen reads as a framed surface */
+    content: ""; position: absolute; inset: 0; border-radius: 14px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    pointer-events: none;
+  }
+  .preview .p-heading {
+    grid-row: 2;
+    font-family: var(--sans-light);
+    font-weight: 350;
+    font-size: clamp(20px, 3.4vw, 34px);
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .preview .p-count {
+    grid-row: 3;
+    margin-top: 0.9em;
+    font-size: clamp(18px, 2.6vw, 28px);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .01em;
+  }
+  .preview .p-skip {
+    grid-row: 5;
+    font-family: var(--sans);
+    font-size: clamp(12px, 1.3vw, 14px);
+    padding: 10px 26px;
+    border-radius: 9px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease, box-shadow .14s ease;
+    font-weight: 600;
+  }
+  .preview .p-tag {
+    position: absolute; top: 14px; left: 16px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+    text-transform: uppercase; opacity: .5;
+  }
+  .preview .expand {
+    position: absolute; top: 12px; right: 14px;
+    font-family: var(--mono); font-size: 15px; opacity: .45;
+    transition: opacity .15s ease;
+  }
+  .preview:hover .expand { opacity: .85; }
+
+  /* Info / spec column */
+  .info { padding-right: 8px; }
+  .idx {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: clamp(30px, 4vw, 42px);
+    color: var(--ink-3);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .info .fam {
+    display: inline-block; margin-left: 2px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); vertical-align: super;
+  }
+  .info h2 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 23px;
+    letter-spacing: -0.01em;
+    margin: 14px 0 0;
+  }
+  .info h2 .cur {
+    font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--paper); background: var(--ink-2);
+    padding: 2px 7px; border-radius: 5px; margin-left: 10px; vertical-align: middle;
+  }
+  .info .note { margin-top: 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; max-width: 44ch; }
+
+  .swatches { margin-top: 22px; display: grid; gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 9px; overflow: hidden; }
+  .srow {
+    display: grid; grid-template-columns: 20px 1fr auto;
+    align-items: center; gap: 12px;
+    background: var(--paper);
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: background .12s ease;
+  }
+  .srow:hover { background: var(--paper-2); }
+  .srow .chip { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.25); }
+  .srow .role { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .srow .hex { font-family: var(--mono); font-size: 13px; color: var(--ink); letter-spacing: .02em; }
+  .srow .hex .copied { color: var(--accent); font-size: 10px; letter-spacing: .1em; margin-left: 8px; text-transform: uppercase; opacity: 0; transition: opacity .15s; }
+  .srow .hex .copied.show { opacity: 1; }
+
+  .contrast { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+  .contrast span b { color: var(--ink); font-weight: 600; }
+  .grade { font-weight: 700; }
+  .grade.pass { color: #2f8f5b; }
+  .grade.warn { color: #b8801f; }
+  .grade.fail { color: #c0553f; }
+  @media (prefers-color-scheme: dark) {
+    .grade.pass { color: #5fc98c; }
+    .grade.warn { color: #e0b355; }
+    .grade.fail { color: #e88a72; }
+  }
+
+  /* ── Fullscreen overlay ───────────────────────────────────── */
+  #overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: none;
+    grid-template-rows: 34fr auto auto 46fr auto 20fr;
+    justify-items: center;
+    padding: 0 6%;
+    text-align: center;
+  }
+  #overlay.on { display: grid; }
+  #overlay .o-heading {
+    grid-row: 2;
+    font-family: var(--sans-light); font-weight: 350;
+    font-size: clamp(34px, 5.5vw, 64px);
+    letter-spacing: -0.02em;
+  }
+  #overlay .o-count {
+    grid-row: 3; margin-top: 0.85em;
+    font-size: clamp(24px, 3.4vw, 42px); font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  }
+  #overlay .o-skip {
+    grid-row: 5;
+    font-family: var(--sans); font-size: clamp(15px, 1.6vw, 20px);
+    padding: 13px 38px; border-radius: 11px; border: 0; background: transparent;
+    cursor: pointer; transition: background .14s ease, color .14s ease; font-weight: 600;
+  }
+  #overlay .o-close {
+    position: fixed; top: 20px; right: 24px;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    opacity: .55; background: transparent; border: 0; cursor: pointer; color: inherit;
+  }
+  #overlay .o-close:hover { opacity: 1; }
+
+  /* Signature: the heading breathes slowly in the fullscreen view — a calm exhale. */
+  @media (prefers-reduced-motion: no-preference) {
+    #overlay.on .o-heading { animation: breathe 7.5s ease-in-out infinite alternate; }
+  }
+  @keyframes breathe {
+    from { opacity: .8; transform: scale(1); }
+    to   { opacity: 1;  transform: scale(1.016); }
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  @media (max-width: 760px) {
+    .specimen { grid-template-columns: 1fr; gap: 26px; padding: 40px 0; }
+    .masthead { padding: 56px 0 32px; }
+    .info { padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">BreakMate · Reminder surface</div>
+    <h1>The color of&nbsp;a <em>pause</em>.</h1>
+    <p class="lead">
+      The chosen reminder scheme — <strong>Obsidian cyan</strong> — shown at the real layout with a
+      live countdown and honest contrast figures. A near-black, low-glare field that's gentle on the
+      eyes, with a single cool cyan accent and an enlarged countdown. Hover the skip button to see its
+      hover state; click the screen for a true fullscreen preview.
+    </p>
+
+    <div class="legend">
+      <span class="legend-item"><b>Field</b> the calm backdrop</span>
+      <span class="legend-item"><b>Heading</b> the invitation</span>
+      <span class="legend-item"><b>Countdown</b> quiet reassurance</span>
+      <span class="legend-item"><b>Skip</b> the low-key way out</span>
+      <span class="legend-item legend-hint">Hover the skip button to see its hover state · click a screen for <kbd>fullscreen</kbd> · click any hex to copy</span>
+    </div>
+  </header>
+
+  <main class="specimens" id="specimens"></main>
+
+  <footer style="padding:0 0 80px; font-family:var(--mono); font-size:11.5px; color:var(--ink-3); letter-spacing:.04em; border-top:1px solid var(--hair); padding-top:22px;">
+    Contrast ratios are WCAG 2.1 against the field color. AA needs ≥ 4.5:1 for the countdown (small text) and
+    ≥ 3:1 for the large heading. The skip button is a borderless label with rounded corners that fills on hover.
+  </footer>
+</div>
+
+<div id="overlay" aria-hidden="true">
+  <button class="o-close" id="closeBtn">✕ Close · Esc</button>
+  <div class="o-heading">Time to take a break</div>
+  <div class="o-count">05:00 remaining</div>
+  <button class="o-skip">Skip break</button>
+</div>
+
+<script>
+  // Each palette is a specimen. Values port directly to ReminderForm.cs.
+  // `group` sets the section; `tag` is the small corner label.
+  // `bgCss` (optional) is a gradient for atmospheric options — it needs a small
+  // OnPaintBackground override in code (flagged with needsPaint) rather than a plain BackColor.
+  const palettes = [
+    {
+      group: "Premium · Futuristic", tag: "Sci-fi", name: "Obsidian cyan", current: true,
+      note: "The chosen scheme. Near-black blue-obsidian with a single cool cyan accent — a HUD at rest. The deepest, lowest-glare field (gentlest on the eyes), with an unmistakable premium, future-tech read. The skip button is a borderless label that fills on hover.",
+      bg: "#0F141A", text: "#E6EEF1", muted: "#6EB9BF", skipText: "#93CFD3", hover: "#17222B", hoverText: "#EAFBFB"
+    }
+  ];
+
+  // ── WCAG contrast ─────────────────────────────────────────
+  function toRGB(hex) {
+    const h = hex.replace("#", "");
+    return [0,2,4].map(i => parseInt(h.substr(i,2),16));
+  }
+  function lum(hex) {
+    const [r,g,b] = toRGB(hex).map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+    });
+    return 0.2126*r + 0.7152*g + 0.0722*b;
+  }
+  function ratio(a, b) {
+    const l1 = lum(a), l2 = lum(b);
+    const hi = Math.max(l1,l2), lo = Math.min(l1,l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  function grade(r, big) {
+    const need = big ? 3 : 4.5;
+    if (r >= need + 1.5) return ["pass", "AA"];
+    if (r >= need) return ["pass", "AA"];
+    if (r >= need - 0.8) return ["warn", "low"];
+    return ["fail", "fail"];
+  }
+
+  const root = document.getElementById("specimens");
+  const groupDescs = {
+    "Keep the green": "Same nature-green identity as today, with the contrast and hierarchy fixed.",
+    "Premium · Futuristic": "Deep near-black fields — lowest glare, easiest on the eyes — each carried by one refined accent.",
+    "Atmospheric · Gradient": "A subtle gradient adds real depth. These need a small OnPaintBackground override rather than a flat BackColor."
+  };
+  let lastGroup = null;
+
+  palettes.forEach((p, i) => {
+    if (palettes.length > 1 && p.group !== lastGroup) {
+      lastGroup = p.group;
+      const gh = document.createElement("div");
+      gh.className = "group-head";
+      gh.innerHTML = `<div class="g-label">${p.group}</div><div class="g-desc">${groupDescs[p.group] || ""}</div>`;
+      root.appendChild(gh);
+    }
+
+    const cH = ratio(p.text, p.bg);
+    const cC = ratio(p.muted, p.bg);
+    const [gHc, gHl] = grade(cH, true);
+    const [gCc, gCl] = grade(cC, false);
+
+    const sec = document.createElement("section");
+    sec.className = "specimen";
+
+    const swatchDefs = [
+      ["field", p.bg], ["heading", p.text], ["countdown", p.muted],
+      ["skip", p.skipText], ["hover", p.hover]
+    ];
+    const swatchHTML = swatchDefs.map(([role, hex]) => `
+      <div class="srow" data-hex="${hex}">
+        <span class="chip" style="background:${hex}"></span>
+        <span class="role">${role}</span>
+        <span class="hex">${hex}<span class="copied">copied</span></span>
+      </div>`).join("");
+
+    sec.innerHTML = `
+      <div class="preview" data-i="${i}" style="background:${p.bgCss || p.bg}; color:${p.text}">
+        <span class="p-tag" style="color:${p.muted}">${p.tag}</span>
+        <span class="expand" style="color:${p.muted}">⛶</span>
+        <div class="p-heading">Time to take a break</div>
+        <div class="p-count" style="color:${p.muted}">05:00 remaining</div>
+        <button class="p-skip" style="color:${p.skipText}">Skip break</button>
+      </div>
+      <div class="info">
+        <div class="idx">${String(i).padStart(2,"0")}<span class="fam">${p.tag}</span></div>
+        <h2>${p.name}${p.current ? '<span class="cur">current</span>' : ''}${p.needsPaint ? '<span class="cur" style="background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)">gradient</span>' : ''}</h2>
+        <p class="note">${p.note}</p>
+        <div class="swatches">${swatchHTML}</div>
+        <div class="contrast">
+          <span>heading <b>${cH.toFixed(1)}:1</b> <span class="grade ${gHc}">${gHl}</span></span>
+          <span>countdown <b>${cC.toFixed(1)}:1</b> <span class="grade ${gCc}">${gCl}</span></span>
+        </div>
+      </div>`;
+    root.appendChild(sec);
+
+    // Skip hover behavior
+    const skip = sec.querySelector(".p-skip");
+    skip.addEventListener("mouseenter", () => { skip.style.background = p.hover; skip.style.color = p.hoverText; });
+    skip.addEventListener("mouseleave", () => { skip.style.background = "transparent"; skip.style.color = p.skipText; });
+
+    // Open fullscreen
+    const prev = sec.querySelector(".preview");
+    prev.addEventListener("click", (e) => { if (e.target === skip) return; openOverlay(p); });
+    skip.addEventListener("click", (e) => { e.stopPropagation(); openOverlay(p); });
+
+    // Copy hex
+    sec.querySelectorAll(".srow").forEach(row => {
+      row.addEventListener("click", () => {
+        const hex = row.dataset.hex;
+        copy(hex);
+        const tag = row.querySelector(".copied");
+        tag.classList.add("show");
+        setTimeout(() => tag.classList.remove("show"), 1100);
+      });
+    });
+  });
+
+  // ── Fullscreen overlay ────────────────────────────────────
+  const overlay = document.getElementById("overlay");
+  const oHeading = overlay.querySelector(".o-heading");
+  const oCount = overlay.querySelector(".o-count");
+  const oSkip = overlay.querySelector(".o-skip");
+  let overlayPalette = null;
+
+  function openOverlay(p) {
+    overlayPalette = p;
+    overlay.style.background = p.bgCss || p.bg;
+    oHeading.style.color = p.text;
+    oCount.style.color = p.muted;
+    oSkip.style.color = p.skipText;
+    oSkip.onmouseenter = () => { oSkip.style.background = p.hover; oSkip.style.color = p.hoverText; };
+    oSkip.onmouseleave = () => { oSkip.style.background = "transparent"; oSkip.style.color = p.skipText; };
+    overlay.querySelector(".o-close").style.color = p.muted;
+    overlay.classList.add("on");
+    overlay.setAttribute("aria-hidden", "false");
+  }
+  function closeOverlay() { overlay.classList.remove("on"); overlay.setAttribute("aria-hidden","true"); overlayPalette = null; }
+  document.getElementById("closeBtn").addEventListener("click", closeOverlay);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeOverlay(); });
+
+  // ── Live synchronized countdown across every specimen ─────
+  let secs = 5 * 60;
+  function fmt(s) { return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+  function tick() {
+    secs = secs <= 0 ? 5*60 : secs - 1;
+    const label = fmt(secs) + " remaining";
+    document.querySelectorAll(".p-count").forEach(el => el.textContent = label);
+    if (overlayPalette) oCount.textContent = label;
+  }
+  setInterval(tick, 1000);
+
+  // ── helpers ───────────────────────────────────────────────
+  function rgba(hex, a) { const [r,g,b] = toRGB(hex); return `rgba(${r},${g},${b},${a})`; }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+</script>
+</body>
+</html>

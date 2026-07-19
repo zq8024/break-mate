@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
 using BreakMate.Core.Localization;
 using BreakMate.Core.Timing;
 
@@ -11,12 +13,15 @@ namespace BreakMate.App.Forms;
 /// </summary>
 internal sealed class ReminderForm : Form
 {
-    // Calm deep forest green with soft warm off-white text — restful, low-glare, and distinct from
-    // the blue-leaning teal palettes other break tools use.
-    private static readonly Color BackgroundColor = Color.FromArgb(0x3E, 0x56, 0x41);
-    private static readonly Color TextColor = Color.FromArgb(0xE7, 0xEF, 0xE7);
-    private static readonly Color MutedTextColor = Color.FromArgb(0xBF, 0xD0, 0xBF);
-    private static readonly Color HoverColor = Color.FromArgb(0x49, 0x62, 0x4C);
+    // "Obsidian cyan": a near-black blue-obsidian field with a soft off-white heading and a single
+    // cool cyan accent — a HUD at rest. The deepest, lowest-glare field we tried (easiest on the
+    // eyes) with an unmistakable premium, future-tech read.
+    private static readonly Color BackgroundColor = Color.FromArgb(0x0F, 0x14, 0x1A);
+    private static readonly Color TextColor = Color.FromArgb(0xE6, 0xEE, 0xF1);          // heading
+    private static readonly Color MutedTextColor = Color.FromArgb(0x6E, 0xB9, 0xBF);     // countdown (cyan)
+    private static readonly Color SkipTextColor = Color.FromArgb(0x93, 0xCF, 0xD3);      // skip label (brighter cyan)
+    private static readonly Color HoverColor = Color.FromArgb(0x17, 0x22, 0x2B);         // skip hover fill
+    private static readonly Color HoverTextColor = Color.FromArgb(0xEA, 0xFB, 0xFB);     // skip label on hover
 
     private readonly ILocalizationService _loc;
     private readonly CountdownTimer _countdown;
@@ -25,7 +30,7 @@ internal sealed class ReminderForm : Form
 
     private readonly Label _headingLabel = new();
     private readonly Label _remainingLabel = new();
-    private readonly Button _skipButton = new();
+    private readonly RoundedButton _skipButton = new();
 
     // Fonts assigned to the controls above; WinForms does not dispose a Font set on .Font, so the
     // creator owns them and must dispose them (a new reminder is built for every trigger).
@@ -84,9 +89,12 @@ internal sealed class ReminderForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));   // bottom spacer
 
         // Anchor.None centers each control horizontally within the full-width column.
-        _headingFont = new Font(Font.FontFamily, 28f, FontStyle.Regular);
-        _remainingFont = new Font(Font.FontFamily, 15f, FontStyle.Regular);
-        _skipFont = new Font(Font.FontFamily, 12f);
+        // Sizes match the HTML prototype's fullscreen preview: heading 64px, countdown 42px in CSS
+        // pixels, converted to points (pt = css-px * 72/96, DPI-independent) so the window reads at
+        // the same scale as the mockup.
+        _headingFont = new Font(Font.FontFamily, 48f, FontStyle.Regular);
+        _remainingFont = new Font(Font.FontFamily, 32f, FontStyle.Regular);
+        _skipFont = new Font(Font.FontFamily, 15f, FontStyle.Bold); // matches the prototype's 20px bold skip label (pt = px * 0.75)
 
         _headingLabel.AutoSize = true;
         _headingLabel.Anchor = AnchorStyles.None;
@@ -100,19 +108,22 @@ internal sealed class ReminderForm : Form
         _remainingLabel.Font = _remainingFont;
         _remainingLabel.ForeColor = MutedTextColor;
 
-        // Skip: a flat, borderless action; a subtle background appears only on hover.
+        // Skip: a rounded, borderless "ghost" action — just the cyan label at rest, with the rounded
+        // background filling and the label brightening on hover. Radius and padding match the prototype.
         _skipButton.Anchor = AnchorStyles.None;
         _skipButton.AutoSize = true;
-        _skipButton.FlatStyle = FlatStyle.Flat;
-        _skipButton.FlatAppearance.BorderSize = 0;
+        _skipButton.CornerRadius = 11;
         _skipButton.FlatAppearance.MouseOverBackColor = HoverColor;
         _skipButton.FlatAppearance.MouseDownBackColor = HoverColor;
         _skipButton.BackColor = BackgroundColor;
-        _skipButton.ForeColor = TextColor;
+        _skipButton.ForeColor = SkipTextColor;
         _skipButton.Font = _skipFont;
-        _skipButton.Padding = new Padding(20, 8, 20, 8);
+        _skipButton.Padding = new Padding(38, 13, 38, 13);
         _skipButton.Cursor = Cursors.Hand;
         _skipButton.Click += OnSkipClicked;
+        // Brighten the label to match the hover fill (the button repaints itself on hover).
+        _skipButton.MouseEnter += (_, _) => _skipButton.ForeColor = HoverTextColor;
+        _skipButton.MouseLeave += (_, _) => _skipButton.ForeColor = SkipTextColor;
 
         layout.Controls.Add(_headingLabel, 0, 1);
         layout.Controls.Add(_remainingLabel, 0, 2);
@@ -202,5 +213,104 @@ internal sealed class ReminderForm : Form
         }
 
         base.Dispose(disposing);
+    }
+
+    /// <summary>
+    /// A flat, borderless button with rounded corners, owner-drawn so the label and hover fill are
+    /// clipped to the same rounded shape (WinForms buttons are otherwise rectangular).
+    /// </summary>
+    private sealed class RoundedButton : Button
+    {
+        private bool _hovered;
+        private bool _pressed;
+
+        public RoundedButton()
+        {
+            SetStyle(
+                ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
+                true);
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+        }
+
+        /// <summary>Corner radius in pixels.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public int CornerRadius { get; set; } = 10;
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            var previous = Region;
+            using var path = BuildPath(new Rectangle(0, 0, Width, Height));
+            Region = new Region(path);
+            previous?.Dispose();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hovered = true;
+            base.OnMouseEnter(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hovered = false;
+            base.OnMouseLeave(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs mevent)
+        {
+            _pressed = true;
+            base.OnMouseDown(mevent);
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs mevent)
+        {
+            _pressed = false;
+            base.OnMouseUp(mevent);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs pevent)
+        {
+            var g = pevent.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using var path = BuildPath(rect);
+
+            var fill = _pressed ? FlatAppearance.MouseDownBackColor
+                : _hovered ? FlatAppearance.MouseOverBackColor
+                : BackColor;
+            using (var brush = new SolidBrush(fill))
+            {
+                g.FillPath(brush, path);
+            }
+
+            TextRenderer.DrawText(
+                g, Text, Font, ClientRectangle, ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+
+        private GraphicsPath BuildPath(Rectangle r)
+        {
+            var path = new GraphicsPath();
+            var d = CornerRadius * 2;
+            if (d <= 0 || d > r.Width || d > r.Height)
+            {
+                path.AddRectangle(r);
+                return path;
+            }
+
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
     }
 }

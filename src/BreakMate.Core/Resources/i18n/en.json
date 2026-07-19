@@ -1,6 +1,7 @@
 {
   "app.name": "BreakMate",
 
+  "tray.breakNow": "Break now",
   "tray.settings": "Settings",
   "tray.about": "About",
   "tray.pause": "Pause",
@@ -27,7 +28,6 @@
   "settings.language": "Language",
   "settings.startWithWindows": "Start with Windows",
   "settings.minimize": "Minimize",
-  "settings.test": "Test reminder",
   "settings.addMinute": "Add",
   "settings.emptyMinutesWarning": "No reminder minutes set — you will never be reminded.",
 

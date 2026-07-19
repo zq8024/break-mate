@@ -9,6 +9,7 @@ public static class StringKeys
     public const string AppName = "app.name";
 
     // Tray menu
+    public const string TrayBreakNow = "tray.breakNow";
     public const string TraySettings = "tray.settings";
     public const string TrayAbout = "tray.about";
     public const string TrayPause = "tray.pause";
@@ -39,7 +40,6 @@ public static class StringKeys
     public const string SettingsLanguage = "settings.language";
     public const string SettingsStartWithWindows = "settings.startWithWindows";
     public const string SettingsMinimize = "settings.minimize";
-    public const string SettingsTest = "settings.test";
     public const string SettingsAddMinute = "settings.addMinute";
     public const string SettingsEmptyMinutesWarning = "settings.emptyMinutesWarning";
 
@@ -64,12 +64,12 @@ public static class StringKeys
     public static IReadOnlyList<string> All { get; } = new[]
     {
         AppName,
-        TraySettings, TrayAbout, TrayPause, TrayResume, TrayExit,
+        TrayBreakNow, TraySettings, TrayAbout, TrayPause, TrayResume, TrayExit,
         AboutTitle, AboutVersion, AboutDescription,
         TrayPause30m, TrayPause1h, TrayPause2h, TrayPause3h, TrayPause5h,
         TrayTooltipActive, TrayTooltipPaused,
         SettingsTitle, SettingsReminderMinutes, SettingsBreakDuration, SettingsDoubleConfirm,
-        SettingsLanguage, SettingsStartWithWindows, SettingsMinimize, SettingsTest,
+        SettingsLanguage, SettingsStartWithWindows, SettingsMinimize,
         SettingsAddMinute, SettingsEmptyMinutesWarning,
         LanguageEnglish, LanguageChinese,
         ReminderTitle, ReminderHeading, ReminderSkip, ReminderRemaining,

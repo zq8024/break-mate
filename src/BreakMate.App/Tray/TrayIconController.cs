@@ -43,6 +43,7 @@ internal sealed class TrayIconController : IDisposable
         Refresh();
     }
 
+    public event Action? BreakNowRequested;
     public event Action? OpenSettingsRequested;
     public event Action? AboutRequested;
     public event Action<TimeSpan>? PauseRequested;
@@ -103,7 +104,8 @@ internal sealed class TrayIconController : IDisposable
 
         menu.Items.Clear();
 
-        menu.Items.Add(_loc[StringKeys.TraySettings], null, (_, _) => OpenSettingsRequested?.Invoke());
+        // Order: Break now, Pause/Resume, ──, Settings, About, ──, Exit.
+        menu.Items.Add(_loc[StringKeys.TrayBreakNow], null, (_, _) => BreakNowRequested?.Invoke());
 
         if (_isPaused)
         {
@@ -122,7 +124,9 @@ internal sealed class TrayIconController : IDisposable
         }
 
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(_loc[StringKeys.TraySettings], null, (_, _) => OpenSettingsRequested?.Invoke());
         menu.Items.Add(_loc[StringKeys.TrayAbout], null, (_, _) => AboutRequested?.Invoke());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_loc[StringKeys.TrayExit], null, (_, _) => ExitRequested?.Invoke());
     }
 

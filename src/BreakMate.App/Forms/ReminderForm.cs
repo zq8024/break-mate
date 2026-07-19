@@ -11,11 +11,12 @@ namespace BreakMate.App.Forms;
 /// </summary>
 internal sealed class ReminderForm : Form
 {
-    // Muted teal with soft off-white text — enough contrast to read, gentle enough not to glare.
-    private static readonly Color BackgroundColor = Color.FromArgb(0x45, 0x72, 0x72);
-    private static readonly Color TextColor = Color.FromArgb(0xDD, 0xE7, 0xE7);
-    private static readonly Color MutedTextColor = Color.FromArgb(0xB6, 0xCB, 0xCB);
-    private static readonly Color HoverColor = Color.FromArgb(0x50, 0x7E, 0x7E);
+    // Calm deep forest green with soft warm off-white text — restful, low-glare, and distinct from
+    // the blue-leaning teal palettes other break tools use.
+    private static readonly Color BackgroundColor = Color.FromArgb(0x3E, 0x56, 0x41);
+    private static readonly Color TextColor = Color.FromArgb(0xE7, 0xEF, 0xE7);
+    private static readonly Color MutedTextColor = Color.FromArgb(0xBF, 0xD0, 0xBF);
+    private static readonly Color HoverColor = Color.FromArgb(0x49, 0x62, 0x4C);
 
     private readonly ILocalizationService _loc;
     private readonly CountdownTimer _countdown;

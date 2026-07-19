@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BreakMate — Settings & About in Obsidian cyan</title>
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     BreakMate · Settings & About — dark-theme window prototypes.
+     Same "Obsidian cyan" palette as the reminder screen, applied to
+     the two chrome windows. Sans = Segoe UI (what WinForms renders);
+     mono = Cascadia / Consolas for the presentation labels only.
+     ───────────────────────────────────────────────────────────── */
+  :root {
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sans-light: "Segoe UI Semilight", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+    --paper:   #edeeea;
+    --ink:     #23262a;
+    --ink-2:   #5b6068;
+    --ink-3:   #898e94;
+    --hair:    #d8dad3;
+    --accent:  #3e5641;
+    --frame-shadow: 0 1px 1px rgba(20,24,20,.04), 0 22px 48px -24px rgba(20,30,22,.5);
+
+    /* Obsidian cyan window palette (matches ReminderForm.cs) */
+    --field:      #0F141A;   /* window background */
+    --panel:      #17222B;   /* inputs / raised controls */
+    --panel-2:    #1E2E38;   /* control hover */
+    --line:       #26343D;   /* hairline borders inside the window */
+    --title:      #E6EEF1;   /* primary text */
+    --muted:      #93A7AD;   /* secondary text */
+    --cyan:       #6EB9BF;   /* accent */
+    --cyan-bright:#93CFD3;   /* interactive label */
+    --cyan-soft:  rgba(110,185,191,.14);
+    --warn:       #E88A72;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #131417; --ink: #e9eae7; --ink-2: #9498a0; --ink-3: #71757c;
+      --hair: #262a2f; --accent: #86ac91;
+      --frame-shadow: 0 1px 1px rgba(0,0,0,.3), 0 26px 54px -26px rgba(0,0,0,.72);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { font-family: var(--sans); background: var(--paper); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* Masthead */
+  .masthead { padding: 84px 0 36px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--ink-3); display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--accent); }
+  .masthead h1 {
+    font-family: var(--sans-light); font-weight: 350; font-size: clamp(32px, 5.5vw, 56px);
+    line-height: 1.03; letter-spacing: -0.025em; margin: 20px 0 0; max-width: 18ch;
+  }
+  .masthead h1 em { font-style: normal; color: var(--accent); }
+  .lead { margin-top: 20px; max-width: 62ch; font-size: 16px; color: var(--ink-2); line-height: 1.6; }
+
+  /* Specimen block */
+  .specimen { padding: 46px 0; border-top: 1px solid var(--hair); }
+  .cap { margin-bottom: 22px; }
+  .cap .n { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .cap h2 { font-family: var(--sans); font-weight: 600; font-size: 21px; letter-spacing: -0.01em; margin: 8px 0 0; }
+  .cap p { margin-top: 8px; color: var(--ink-2); font-size: 14px; max-width: 64ch; line-height: 1.6; }
+
+  /* ── The dark window chrome ─────────────────────────────────── */
+  .win {
+    background: var(--field);
+    color: var(--title);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--frame-shadow);
+    position: relative;
+    isolation: isolate;
+  }
+  .win::after {
+    content: ""; position: absolute; inset: 0; border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); pointer-events: none;
+  }
+  .titlebar {
+    height: 40px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6px 0 16px; background: rgba(0,0,0,.22);
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .titlebar .t { font-size: 12.5px; color: var(--muted); letter-spacing: .01em; }
+  .winbtns { display: flex; }
+  .winbtns button {
+    width: 40px; height: 40px; border: 0; background: transparent; color: var(--muted);
+    font-family: var(--sans); font-size: 15px; cursor: default; line-height: 1;
+  }
+  .winbtns button.min::before { content: "\2013"; }   /* – */
+  .winbtns button.close::before { content: "\2715"; }  /* ✕ */
+  .winbtns button.close:hover { background: #c0453a; color: #fff; }
+  .winbtns button.min:hover { background: var(--panel-2); color: var(--title); }
+
+  /* ── Settings layout ────────────────────────────────────────── */
+  .set-body { padding: 26px 28px 22px; display: grid; row-gap: 18px; }
+  .row { display: grid; grid-template-columns: 190px 1fr; align-items: center; column-gap: 20px; }
+  .row .lbl { text-align: right; color: var(--title); font-size: 14px; }
+  .row.top { align-items: start; }
+  .row.top .lbl { padding-top: 8px; }
+
+  /* Minute chips + add controls */
+  .minutes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel); color: var(--title);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 8px 5px 13px; font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .chip .x {
+    display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+    background: rgba(255,255,255,.06); color: var(--muted); font-size: 11px; line-height: 1; cursor: default;
+  }
+  .chip .x:hover { background: var(--cyan-soft); color: var(--cyan-bright); }
+
+  /* Inputs */
+  .select {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px 8px 12px; color: var(--title); font-size: 14px; min-width: 92px;
+    font-variant-numeric: tabular-nums;
+  }
+  .select.wide { min-width: 150px; }
+  /* Direct grid-cell selects would otherwise stretch to fill the column — keep them content-width. */
+  .row > .select { justify-self: start; }
+  .select .chev { color: var(--cyan); font-size: 11px; }
+  .select.focus { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-soft); }
+
+  .btn {
+    background: var(--cyan-soft); color: var(--cyan-bright);
+    border: 1px solid transparent; border-radius: 8px; padding: 8px 16px;
+    font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: default;
+  }
+  .btn:hover { background: rgba(110,185,191,.22); }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--cyan-bright); font-weight: 400; }
+  .btn.ghost:hover { background: var(--panel-2); }
+
+  /* Checkbox rows */
+  .check { display: inline-flex; align-items: center; gap: 11px; color: var(--title); font-size: 14px; }
+  .box {
+    width: 19px; height: 19px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel);
+    display: inline-grid; place-items: center; flex: none;
+  }
+  .box.on { background: var(--cyan); border-color: var(--cyan); }
+  .box.on::before { content: "\2713"; color: var(--field); font-size: 13px; font-weight: 700; line-height: 1; }
+
+  .foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+  .hint { font-size: 12.5px; color: var(--muted); }
+  .hint.warn { color: var(--warn); }
+
+  /* ── About layout ───────────────────────────────────────────── */
+  .about-body {
+    padding: 40px 28px 34px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .mark { width: 60px; height: 60px; margin-bottom: 18px; }
+  .about-name { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .about-ver { margin-top: 6px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .about-desc { margin-top: 18px; max-width: 46ch; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+  .about-ok { margin-top: 26px; }
+
+  /* Two windows share the row when wide enough */
+  .windows { display: grid; grid-template-columns: 1fr; gap: 40px; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  @media (max-width: 720px) {
+    .masthead { padding: 52px 0 28px; }
+    .row { grid-template-columns: 1fr; row-gap: 8px; }
+    .row .lbl { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">BreakMate · Settings &amp; About</div>
+    <h1>The rest of the <em>surface</em>.</h1>
+    <p class="lead">
+      The Settings and About windows re-skinned in the same Obsidian cyan palette as the reminder —
+      a near-black field, off-white text, and a single cyan accent for anything interactive.
+      Faithful to the current controls; hover states shown where useful. Approve, then I'll wire it
+      into <code style="font-family:var(--mono);font-size:.9em">SettingsForm.cs</code> and
+      <code style="font-family:var(--mono);font-size:.9em">AboutForm.cs</code>.
+    </p>
+  </header>
+
+  <!-- ── Settings ─────────────────────────────────────────────── -->
+  <section class="specimen">
+    <div class="cap">
+      <div class="n">01 · Settings</div>
+      <h2>BreakMate Settings</h2>
+      <p>Reminder minutes as removable chips, dark dropdowns with a cyan chevron, cyan-checked
+        checkboxes, and a tinted primary button. Closing the window hides it to the tray.</p>
+    </div>
+
+    <div class="win" style="max-width: 720px;">
+      <div class="titlebar">
+        <span class="t">BreakMate Settings</span>
+        <span class="winbtns"><button class="min" title="Minimize"></button><button class="close" title="Close"></button></span>
+      </div>
+      <div class="set-body">
+        <div class="row top">
+          <span class="lbl">Reminder minutes</span>
+          <div class="minutes">
+            <span class="chip">00<span class="x">✕</span></span>
+            <span class="chip">15<span class="x">✕</span></span>
+            <span class="chip">30<span class="x">✕</span></span>
+            <span class="chip">45<span class="x">✕</span></span>
+            <span class="select" style="min-width:64px; padding:6px 8px 6px 12px;">05<span class="chev">▾</span></span>
+            <button class="btn ghost">Add</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="lbl">Break duration</span>
+          <span class="select wide">5<span class="chev">▾</span></span>
+        </div>
+
+        <div class="row">
+          <span></span>
+          <label class="check"><span class="box on"></span>Require a second confirmation to skip</label>
+        </div>
+
+        <div class="row">
+          <span></span>
+          <label class="check"><span class="box"></span>Start with Windows</label>
+        </div>
+
+        <div class="row">
+          <span class="lbl">Language</span>
+          <span class="select wide">English<span class="chev">▾</span></span>
+        </div>
+
+        <div class="foot">
+          <button class="btn">Minimize</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About ────────────────────────────────────────────────── -->
+  <section class="specimen">
+    <div class="cap">
+      <div class="n">02 · About</div>
+      <h2>About BreakMate</h2>
+      <p>App mark in cyan (the tray clock), name, version, and the one-line description, centered
+        and calm — with a single tinted OK button.</p>
+    </div>
+
+    <div class="win" style="max-width: 460px;">
+      <div class="titlebar">
+        <span class="t">About BreakMate</span>
+        <span class="winbtns"><button class="close" title="Close"></button></span>
+      </div>
+      <div class="about-body">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="12.5" fill="#6EB9BF"/>
+          <g stroke="#0F141A" stroke-width="2" stroke-linecap="round">
+            <line x1="16" y1="16" x2="16" y2="8.5"/>
+            <line x1="16" y1="16" x2="21" y2="16"/>
+          </g>
+        </svg>
+        <div class="about-name">BreakMate</div>
+        <div class="about-ver">Version 1.0.0</div>
+        <div class="about-desc">A lightweight break reminder that fires at fixed times each hour, for a steady, forgiving Pomodoro rhythm.</div>
+        <div class="about-ok"><button class="btn">OK</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="padding:26px 0 90px; font-family:var(--mono); font-size:11.5px; color:var(--ink-3); letter-spacing:.04em; border-top:1px solid var(--hair);">
+    Field #0F141A · panel #17222B · text #E6EEF1 · accent #6EB9BF / #93CFD3 · hover #1E2E38 —
+    same palette as the reminder screen.
+  </footer>
+</div>
+</body>
+</html>

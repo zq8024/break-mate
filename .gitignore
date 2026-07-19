@@ -8,3 +8,5 @@ publish/
 # IDE / user files
 *.user
 .vs/
+
+.playwright-mcp/
